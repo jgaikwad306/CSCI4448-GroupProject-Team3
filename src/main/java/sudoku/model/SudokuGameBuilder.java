@@ -5,6 +5,7 @@ import sudoku.difficulty.EasyStrategy;
 
 import java.util.Random;
 
+//builder pattern
 public class SudokuGameBuilder {
     private DifficultyStrategy difficulty = new EasyStrategy();
     private Long seed;

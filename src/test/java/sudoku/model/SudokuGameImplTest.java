@@ -44,4 +44,64 @@ class SudokuGameImplTest {
         assertTrue(game.hasConflict(0, 2));
         assertEquals(GameEvent.Type.CELL_CHANGED, observer.lastEvent().getType());
     }
+
+    @Test
+    void filledCellIsLocked() {
+        game.setValue(0, 2, 4);
+        game.setValue(0, 2, 1);
+
+        assertEquals(4, game.getValue(0, 2));
+        assertEquals(GameEvent.Type.INVALID_MOVE, observer.lastEvent().getType());
+    }
+
+    @Test
+    void undoClearsLastMove() {
+        game.setValue(0, 2, 4);
+        game.setValue(0, 3, 6);
+
+        game.undo();
+
+        assertEquals(4, game.getValue(0, 2));
+        assertEquals(SudokuGame.EMPTY, game.getValue(0, 3));
+        assertTrue(game.canUndo());
+    }
+
+    @Test
+    void undoWithNoMovesDoesNothing() {
+        game.undo();
+
+        assertFalse(game.canUndo());
+        assertNull(observer.lastEvent());
+    }
+
+    @Test
+    void newGameClearsHistoryAndResetsBoard() {
+        game.setValue(0, 2, 4);
+
+        game.newGame();
+
+        assertFalse(game.canUndo());
+        assertEquals(SudokuGame.EMPTY, game.getValue(0, 2));
+        assertTrue(game.isGiven(0, 0));
+        assertFalse(game.isSolved());
+        assertEquals(GameEvent.Type.BOARD_RESET, observer.lastEvent().getType());
+    }
+
+    @Test
+    void eraseClearsEntryAndUndoBringsItBack() {
+        game.setValue(0, 2, 4);
+        game.setValue(0, 2, SudokuGame.EMPTY);
+        assertEquals(SudokuGame.EMPTY, game.getValue(0, 2));
+
+        game.undo();
+        assertEquals(4, game.getValue(0, 2));
+    }
+
+    @Test
+    void givenCellCannotBeErased() {
+        game.setValue(0, 0, SudokuGame.EMPTY);
+
+        assertEquals(5, game.getValue(0, 0));
+        assertEquals(GameEvent.Type.INVALID_MOVE, observer.lastEvent().getType());
+    }
 }

@@ -3,6 +3,7 @@ package sudoku.observer;
 import java.util.ArrayList;
 import java.util.List;
 
+//observer pattern
 public abstract class AbstractGameSubject implements GameSubject{
     private final List<GameObserver> observers = new ArrayList<>();
 
