@@ -80,6 +80,8 @@ public class SudokuBoardPanel extends JPanel implements GameObserver {
             case KeyEvent.VK_DOWN  -> moveSelection(1, 0);
             case KeyEvent.VK_LEFT  -> moveSelection(0, -1);
             case KeyEvent.VK_RIGHT -> moveSelection(0, 1);
+            case KeyEvent.VK_BACK_SPACE, KeyEvent.VK_DELETE, KeyEvent.VK_0, KeyEvent.VK_NUMPAD0 ->
+                    game.setValue(selectedRow, selectedCol, SudokuGame.EMPTY);
             default -> {
                 char c = e.getKeyChar();
                 if (c >= '1' && c <= '9') {

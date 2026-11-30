@@ -86,4 +86,22 @@ class SudokuGameImplTest {
         assertFalse(game.isSolved());
         assertEquals(GameEvent.Type.BOARD_RESET, observer.lastEvent().getType());
     }
+
+    @Test
+    void eraseClearsEntryAndUndoBringsItBack() {
+        game.setValue(0, 2, 4);
+        game.setValue(0, 2, SudokuGame.EMPTY);
+        assertEquals(SudokuGame.EMPTY, game.getValue(0, 2));
+
+        game.undo();
+        assertEquals(4, game.getValue(0, 2));
+    }
+
+    @Test
+    void givenCellCannotBeErased() {
+        game.setValue(0, 0, SudokuGame.EMPTY);
+
+        assertEquals(5, game.getValue(0, 0));
+        assertEquals(GameEvent.Type.INVALID_MOVE, observer.lastEvent().getType());
+    }
 }

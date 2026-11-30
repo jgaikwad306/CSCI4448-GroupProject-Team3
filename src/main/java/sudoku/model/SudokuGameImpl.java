@@ -47,7 +47,9 @@ public class SudokuGameImpl extends AbstractGameSubject implements SudokuGame {
 
     @Override
     public void setValue(int row, int col, int value) {
-        if (!board.isEmpty(row, col) || value <= EMPTY || value > SIZE) {
+        boolean erase = value == EMPTY && !board.isEmpty(row, col);
+        boolean place = value > EMPTY && value <= SIZE && board.isEmpty(row, col);
+        if (board.isGiven(row, col) || !(erase || place)) {
             notifyObservers(GameEvent.invalidMove(row, col));
             return;
         }

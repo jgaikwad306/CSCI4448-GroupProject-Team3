@@ -20,12 +20,12 @@ Dependency Injection
 Features
 *New Game button (uses the selected difficulty)
 *Undo button
-*Cells lock once a number is put in (only Undo can clear them)
+*Cells lock once a number is put in (Backspace/Delete or Undo clears them)
 *Timer that resets to 0 on every new game
 *Win popup that shows your time and lets you pick a difficulty and start a new game
 
 Tests
-15 JUnit tests. Method coverage of the core model code (sudoku.model) is above 50%.
+17 JUnit tests. Method coverage of the core model code (sudoku.model) is above 50%.
 Coverage report: build/reports/jacoco/test/html/index.html
 
 How to run
