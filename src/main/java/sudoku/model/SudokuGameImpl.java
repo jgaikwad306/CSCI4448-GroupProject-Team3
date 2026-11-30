@@ -4,12 +4,17 @@ import sudoku.difficulty.DifficultyStrategy;
 import sudoku.observer.AbstractGameSubject;
 import sudoku.observer.GameEvent;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 public class SudokuGameImpl extends AbstractGameSubject implements SudokuGame {
     private final PuzzleGenerator generator;
     private final String fixedPuzzle; //null means generate a new puzzle each game
+    private final Deque<PlaceNumberCommand> history = new ArrayDeque<>();
     private DifficultyStrategy difficulty;
     private Board board;
 
+    //dependency injection
     //package-private so games are only created through SudokuGameBuilder
     SudokuGameImpl(PuzzleGenerator generator, DifficultyStrategy difficulty, String fixedPuzzle) {
         this.generator = generator;
@@ -42,11 +47,13 @@ public class SudokuGameImpl extends AbstractGameSubject implements SudokuGame {
 
     @Override
     public void setValue(int row, int col, int value) {
-        if (board.isGiven(row, col) || value < EMPTY || value > SIZE) {
+        if (!board.isEmpty(row, col) || value <= EMPTY || value > SIZE) {
             notifyObservers(GameEvent.invalidMove(row, col));
             return;
         }
-        board.setValue(row, col, value);
+        PlaceNumberCommand command = new PlaceNumberCommand(board, row, col, value);
+        command.execute();
+        history.push(command);
         notifyObservers(GameEvent.cellChanged(row, col));
         if (board.isSolved()) {
             notifyObservers(GameEvent.gameWon());
@@ -54,8 +61,24 @@ public class SudokuGameImpl extends AbstractGameSubject implements SudokuGame {
     }
 
     @Override
+    public void undo() {
+        if (history.isEmpty()) {
+            return;
+        }
+        PlaceNumberCommand command = history.pop();
+        command.undo();
+        notifyObservers(GameEvent.cellChanged(command.getRow(), command.getCol()));
+    }
+
+    @Override
+    public boolean canUndo() {
+        return !history.isEmpty();
+    }
+
+    @Override
     public void newGame() {
         board = createBoard();
+        history.clear();
         notifyObservers(GameEvent.boardReset());
     }
 

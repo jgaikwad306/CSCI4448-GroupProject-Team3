@@ -12,6 +12,8 @@ public interface SudokuGame extends GameSubject {
     boolean isGiven(int row, int col);
     boolean hasConflict(int row, int col);
     void setValue(int row, int col, int value);
+    void undo();
+    boolean canUndo();
     void newGame();
     boolean isSolved();
 
